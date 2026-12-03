@@ -1,0 +1,45 @@
+:root {
+  font-family: Arial, 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  color: #fff;
+  background: #963461;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 280px;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 36px 24px 24px;
+  background: linear-gradient(180deg, #891b60, #d68d79);
+}
+#root { width: min(418px, 100%); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.board { background: #ffffff1a; border-radius: 17px; padding: 24px 22px 22px; }
+h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.25; }
+h1 span { font-size: .82em; }
+.tasks { margin: 0 0 10px; padding: 0; list-style: none; }
+.tasks li { min-height: 61px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.task-toggle { display: grid; place-items: center; min-height: 38px; cursor: pointer; }
+.task-toggle input { width: 21px; height: 21px; margin: 0; accent-color: #777; cursor: pointer; }
+.task-title { padding: 8px 0; min-width: 0; border: 0; background: none; text-align: left; color: inherit; font-size: 23px; overflow-wrap: anywhere; }
+.done .task-title { text-decoration: line-through; }
+.action { border: 0; background: #214cd1; color: #fff; font-weight: 700; }
+.action:hover { background: #1c3ead; }
+.delete { border-radius: 12px; padding: 8px 10px; min-height: 39px; font-size: 18px; }
+.new-task { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 11px; }
+.new-task input, .edit-task input { width: 100%; min-width: 0; border: 1px solid #dedce1; background: #f9f9fb; color: #2f3342; border-radius: 11px; font-size: 18px; }
+.new-task input { min-height: 58px; padding: 9px 13px; }
+.new-task input::placeholder { color: #656c7a; }
+.create { border-radius: 12px; padding: 0 28px; font-size: 19px; }
+.edit-task input { padding: 6px; }
+.save-error { margin: 14px 0 0; }
+@media (max-width: 420px) {
+  body { padding-inline: 16px; }
+  .board { padding-inline: 16px; }
+  .task-title { font-size: 19px; }
+  .create { padding-inline: 15px; }
+}
