@@ -1,19 +1,14 @@
 import { expect, test } from '@playwright/test';
 
-test('adds, completes, filters, saves and deletes a task', async ({ page }) => {
+test('creates, completes, saves and deletes a task', async ({ page }) => {
   await page.goto('/');
   const input = page.getByRole('textbox', { name: 'New task' });
   await input.fill('  Water the plants  ');
-  await input.press('Enter');
+  await page.getByRole('button', { name: 'Create' }).click();
   const task = page.getByRole('checkbox', { name: 'Water the plants', exact: true });
   await expect(task).not.toBeChecked();
-  await expect(page.getByRole('status')).toHaveText('3 items left!');
   await task.check();
-  await expect(page.getByRole('status')).toHaveText('2 items left!');
-  await page.getByRole('button', { name: 'Active', exact: true }).click();
-  await expect(task).toHaveCount(0);
-  await page.getByRole('button', { name: 'Completed', exact: true }).click();
-  await expect(task).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Groceries' })).toBeChecked();
   await page.reload();
   await expect(task).toBeChecked();
   await task.uncheck();
@@ -23,49 +18,52 @@ test('adds, completes, filters, saves and deletes a task', async ({ page }) => {
   await expect(task).toHaveCount(0);
 });
 
-test('toggles all tasks, clears completed tasks and rejects whitespace', async ({ page }) => {
+test('preserves existing tasks and rejects whitespace in an empty list', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('yohaku-tasks') === null) {
+      localStorage.setItem('yohaku-tasks', JSON.stringify([{ id: 'existing', title: '以前のタスク', done: true }]));
+    }
+  });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Complete all tasks' }).click();
-  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(2);
-  await page.getByRole('button', { name: 'Reopen all tasks' }).click();
-  await expect(page.getByRole('checkbox', { checked: false })).toHaveCount(2);
-  await page.getByRole('button', { name: 'Complete all tasks' }).click();
-  await page.getByRole('button', { name: 'Clear completed' }).click();
+  await expect(page.getByRole('checkbox')).toHaveCount(1);
+  await expect(page.getByRole('checkbox', { name: '以前のタスク' })).toBeChecked();
+  await page.getByRole('button', { name: 'Delete 以前のタスク' }).click();
   await page.reload();
   await expect(page.getByRole('checkbox')).toHaveCount(0);
   const input = page.getByRole('textbox', { name: 'New task' });
   await input.fill('   ');
   await input.press('Enter');
   await expect(page.getByRole('checkbox')).toHaveCount(0);
-  await expect(page.getByRole('status')).toHaveText('0 items left!');
 });
 
-test('edits on double click or Enter, saves, and cancels with Escape', async ({ page }) => {
+test('edits on click or Enter and cancels with Escape', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Edit Read a book' }).dblclick();
+  await page.getByRole('button', { name: 'Edit Legs day' }).click();
   const edit = page.getByRole('textbox', { name: 'Edit task' });
-  await edit.fill('Read two books');
+  await edit.fill('Rest day');
   await edit.press('Enter');
-  const task = page.getByRole('button', { name: 'Edit Read two books' });
+  const task = page.getByRole('button', { name: 'Edit Rest day' });
   await expect(task).toBeVisible();
   await task.press('Enter');
   await edit.fill('Discard this draft');
   await edit.press('Escape');
   await expect(task).toBeVisible();
+  await task.press('Enter');
+  await edit.fill('   ');
+  await edit.press('Tab');
+  await expect(task).toBeVisible();
   await page.reload();
   await expect(task).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Edit Discard this draft' })).toHaveCount(0);
 });
 
-test('works on a narrow viewport when randomUUID is unavailable', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+test('fits a narrow viewport when randomUUID is unavailable', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
   await page.addInitScript(() => Object.defineProperty(crypto, 'randomUUID', { value: undefined }));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Completed', exact: true }).click();
   const input = page.getByRole('textbox', { name: 'New task' });
-  await input.fill('Take a walk');
+  const title = 'A'.repeat(150);
+  await input.fill(title);
   await input.press('Enter');
-  await expect(page.getByRole('button', { name: 'Active', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('checkbox', { name: 'Take a walk' })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await expect(page.getByRole('checkbox', { name: title })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
